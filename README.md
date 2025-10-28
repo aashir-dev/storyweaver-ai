@@ -123,35 +123,42 @@ TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 
 ## 🎯 Usage
 
-### Run Story Generation
+### Method 1: Interactive Mode (Recommended)
 ```bash
 python main.py
 ```
+Enter a theme when prompted (e.g., "space adventure", "magical forest", "detective mystery")
 
-The application will:
-1. Prompt for a story theme or concept
-2. Generate creative story ideas using AI agents
-3. Develop setting, characters, conflict, and resolution
-4. Save the complete story to Notion
-5. Trigger n8n workflow for Telegram delivery
-
-### Test Integration
+### Method 2: Run with Predefined Theme
 ```bash
-python test_integration.py
+python run_story.py "your theme here"
 ```
 
-This runs comprehensive tests for:
-- Azure OpenAI connection
-- Notion database integration
-- LangGraph workflow
-- Story generation pipeline
+### Method 3: Pipe Input (Windows)
+```bash
+echo "space adventure" | python main.py
+```
 
-### Setup Verification
+The application will:
+1. Generate creative story ideas using AI agents
+2. Develop setting, characters, conflict, and resolution
+3. Save the complete story to Notion
+4. Display the generated story in the terminal
+
+### Test Notion Integration
 ```bash
 python setup_notion.py
 ```
 
-Verifies Notion integration and provides setup guidance.
+### Test Token Validity
+```bash
+python test_notion_token.py
+```
+
+### Run Story Generation Test
+```bash
+python run_story.py "test theme"
+```
 
 ## 📁 Project Structure
 
@@ -166,8 +173,9 @@ storyweaver-ai/
 │   ├── notion_client.py    # Notion integration
 │   └── prompts.py         # AI prompt templates
 ├── main.py                # Main application entry point
+├── run_story.py           # Helper script for predefined themes
 ├── setup_notion.py        # Notion setup verification
-├── test_integration.py    # Integration testing
+├── test_notion_token.py   # Token validation
 ├── requirements.txt       # Python dependencies
 ├── .env                   # Environment configuration
 └── README.md             # This file
@@ -182,23 +190,23 @@ storyweaver-ai/
 5. **Conflict Establishment**: Establishes central plot tension
 6. **Resolution Writing**: Crafts satisfying story conclusion
 7. **Notion Storage**: Saves structured story data to database
-8. **n8n Trigger**: Automatically triggers Telegram delivery workflow
-9. **Telegram Delivery**: Sends formatted story to user
+8. **Display Output**: Shows the complete story in terminal
 
 ## 🧪 Testing
 
-### Run All Tests
+### Test Notion Integration
 ```bash
-python test_integration.py
+python setup_notion.py
 ```
 
-### Test Individual Components
+### Test Token Validity
 ```bash
-# Test Notion connection
-python setup_notion.py
-
-# Test token validity
 python test_notion_token.py
+```
+
+### Run Story Generation Test
+```bash
+python run_story.py "test theme"
 ```
 
 ## 🔒 Security

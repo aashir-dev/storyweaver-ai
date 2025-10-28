@@ -203,7 +203,7 @@ def save_to_notion(state: StoryState) -> StoryState:
 
         if not notion_token or not notion_db_id:
             print(
-                f"⚠️ Missing Notion configuration: Token={bool(notion_token)}, DB ID={bool(notion_db_id)}"
+                f"Missing Notion configuration: Token={bool(notion_token)}, DB ID={bool(notion_db_id)}"
             )
             return {"notion_page_id": ""}
 
@@ -213,7 +213,7 @@ def save_to_notion(state: StoryState) -> StoryState:
             notion_manager = NotionStoryManager()
             print("NotionStoryManager initialized successfully")
         except Exception as init_error:
-            print(f"❌ Error initializing NotionStoryManager: {init_error}")
+            print(f"Error initializing NotionStoryManager: {init_error}")
             import traceback
 
             print(traceback.format_exc())
@@ -237,18 +237,18 @@ def save_to_notion(state: StoryState) -> StoryState:
             # Add the Notion page ID to the state for reference
             notion_page_id = response.get("id", "")
             print(
-                f"✅ Successfully saved to Notion! Page ID: {notion_page_id[:8] if notion_page_id else 'None'}..."
+                f"Successfully saved to Notion! Page ID: {notion_page_id[:8] if notion_page_id else 'None'}..."
             )
             return {"notion_page_id": notion_page_id}
         except Exception as create_error:
-            print(f"❌ Error creating Notion page: {create_error}")
+            print(f"Error creating Notion page: {create_error}")
             import traceback
 
             print(traceback.format_exc())
             return {"notion_page_id": ""}
 
     except Exception as e:
-        print(f"❌ Error saving to Notion: {e}")
+        print(f"Error saving to Notion: {e}")
         import traceback
 
         print(traceback.format_exc())
@@ -293,16 +293,16 @@ if __name__ == "__main__":
 
     # Display generated ideas
     if result.get("ideas"):
-        print("\n💡 Generated Story Ideas:\n")
+        print("\nGenerated Story Ideas:\n")
         print(result["ideas"])
         print("\n" + "-" * 50 + "\n")
 
     # Display the final story
-    print("\n📖 Final Story Output:\n")
+    print("\nFinal Story Output:\n")
     print(result["story"])
 
     # Show Notion integration status
     if result.get("notion_page_id"):
-        print(f"\n✅ Story saved to Notion! Page ID: {result['notion_page_id']}")
+        print(f"\nStory saved to Notion! Page ID: {result['notion_page_id']}")
     else:
-        print("\n⚠️  Story was not saved to Notion (check your configuration)")
+        print("\nStory was not saved to Notion (check your configuration)")
