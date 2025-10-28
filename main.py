@@ -4,9 +4,6 @@ import asyncio
 from typing import TypedDict, Dict, Any
 
 from dotenv import load_dotenv
-from openai import AzureOpenAI, OpenAI
-
-client: OpenAI | AzureOpenAI  # Accept both types for mypy
 from langgraph.graph import StateGraph, END
 from utils.notion_client import NotionStoryManager
 from agents.idea_generator_agent import ideaAgentNode
@@ -14,6 +11,7 @@ from agents.idea_generator_agent import ideaAgentNode
 # ------------------------------------------------------------------
 # Load environment + OpenAI client
 # ------------------------------------------------------------------
+from langchain_openai import AzureChatOpenAI, ChatOpenAI
 load_dotenv()
 
 # Debug environment variables
@@ -37,13 +35,14 @@ if not OPENAI_API_KEY:
 if OPENAI_API_TYPE.lower() == "azure":
     if not (OPENAI_API_BASE and OPENAI_API_VERSION and OPENAI_DEPLOYMENT_NAME):
         raise RuntimeError("Missing Azure OpenAI configuration in .env")
-    client = AzureOpenAI(
-        api_key=OPENAI_API_KEY,
-        api_version=OPENAI_API_VERSION,
+    llm = AzureChatOpenAI(
+        openai_api_version=OPENAI_API_VERSION,
+        azure_deployment=OPENAI_DEPLOYMENT_NAME,
         azure_endpoint=OPENAI_API_BASE,
+        openai_api_key=OPENAI_API_KEY,
     )
 else:
-    client = OpenAI(api_key=OPENAI_API_KEY)
+    llm = ChatOpenAI(api_key=OPENAI_API_KEY, model=OPENAI_MODEL)
 
 
 # ------------------------------------------------------------------
@@ -70,30 +69,6 @@ class StoryState(TypedDict, total=False):
 
 
 # ------------------------------------------------------------------
-# OpenAI call helper
-# ------------------------------------------------------------------
-def llm(prompt: str, max_tokens: int = 600) -> str:
-    if OPENAI_API_TYPE.lower() == "azure":
-        if not OPENAI_DEPLOYMENT_NAME:
-            raise RuntimeError("OPENAI_DEPLOYMENT_NAME must be set for Azure OpenAI.")
-        resp = client.chat.completions.create(
-            model=str(OPENAI_DEPLOYMENT_NAME),
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=max_tokens,
-            temperature=0.8,
-        )
-    else:
-        resp = client.chat.completions.create(
-            model=OPENAI_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=max_tokens,
-            temperature=0.8,
-        )
-    content = resp.choices[0].message.content
-    return content.strip() if content else ""
-
-
-# ------------------------------------------------------------------
 # Story Graph Nodes
 # ------------------------------------------------------------------
 def make_setting(state: StoryState) -> StoryState:
@@ -115,8 +90,8 @@ Choose one of these ideas or combine elements from multiple ideas, and describe 
 
 Respond in 2-3 concise paragraphs.
 """
-
-    return {"setting": llm(prompt)}
+    response = llm.invoke(prompt)
+    return {"setting": response.content}
 
 
 def make_characters(state: StoryState) -> StoryState:
@@ -134,8 +109,8 @@ Based on the above setting, introduce 2-3 MAIN CHARACTERS. For each character pr
 
 Return the characters as a bullet list.
 """
-
-    return {"characters": llm(prompt)}
+    response = llm.invoke(prompt)
+    return {"characters": response.content}
 
 
 def make_conflict(state: StoryState) -> StoryState:
@@ -150,8 +125,8 @@ CHARACTERS:
 
 Describe the CENTRAL CONFLICT that will drive the plot. Explain the main problem or tension the characters face. Keep it to one strong paragraph (you may include brief sub-points if helpful).
 """
-
-    return {"conflict": llm(prompt)}
+    response = llm.invoke(prompt)
+    return {"conflict": response.content}
 
 
 def make_resolution(state: StoryState) -> StoryState:
@@ -169,8 +144,8 @@ CONFLICT:
 
 Write a RESOLUTION that ties up the story in a satisfying way, addressing the conflict and showing how the characters change or what they achieve. Limit to roughly two paragraphs.
 """
-
-    return {"resolution": llm(prompt)}
+    response = llm.invoke(prompt)
+    return {"resolution": response.content}
 
 
 def combine_story(state: StoryState) -> StoryState:
