@@ -1,6 +1,6 @@
 langgraph
-openai
 python-dotenv
-notion-client
+notion-client==1.0.0
 requests
-langchain 
+langchain-openai
+langchain
