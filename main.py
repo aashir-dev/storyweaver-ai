@@ -12,6 +12,7 @@ from agents.idea_generator_agent import ideaAgentNode
 # Load environment + OpenAI client
 # ------------------------------------------------------------------
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
+
 load_dotenv()
 
 # Debug environment variables
@@ -35,14 +36,14 @@ if not OPENAI_API_KEY:
 if OPENAI_API_TYPE.lower() == "azure":
     if not (OPENAI_API_BASE and OPENAI_API_VERSION and OPENAI_DEPLOYMENT_NAME):
         raise RuntimeError("Missing Azure OpenAI configuration in .env")
-    llm = AzureChatOpenAI(
-        openai_api_version=OPENAI_API_VERSION,
+    llm = AzureChatOpenAI(  # type: ignore
+        api_version=OPENAI_API_VERSION,
         azure_deployment=OPENAI_DEPLOYMENT_NAME,
         azure_endpoint=OPENAI_API_BASE,
-        openai_api_key=OPENAI_API_KEY,
+        api_key=OPENAI_API_KEY,  # type: ignore
     )
 else:
-    llm = ChatOpenAI(api_key=OPENAI_API_KEY, model=OPENAI_MODEL)
+    llm = ChatOpenAI(api_key=OPENAI_API_KEY, model=OPENAI_MODEL)  # type: ignore
 
 
 # ------------------------------------------------------------------
@@ -91,7 +92,7 @@ Choose one of these ideas or combine elements from multiple ideas, and describe 
 Respond in 2-3 concise paragraphs.
 """
     response = llm.invoke(prompt)
-    return {"setting": response.content}
+    return {"setting": str(response.content)}
 
 
 def make_characters(state: StoryState) -> StoryState:
@@ -110,7 +111,7 @@ Based on the above setting, introduce 2-3 MAIN CHARACTERS. For each character pr
 Return the characters as a bullet list.
 """
     response = llm.invoke(prompt)
-    return {"characters": response.content}
+    return {"characters": str(response.content)}
 
 
 def make_conflict(state: StoryState) -> StoryState:
@@ -126,7 +127,7 @@ CHARACTERS:
 Describe the CENTRAL CONFLICT that will drive the plot. Explain the main problem or tension the characters face. Keep it to one strong paragraph (you may include brief sub-points if helpful).
 """
     response = llm.invoke(prompt)
-    return {"conflict": response.content}
+    return {"conflict": str(response.content)}
 
 
 def make_resolution(state: StoryState) -> StoryState:
@@ -145,7 +146,7 @@ CONFLICT:
 Write a RESOLUTION that ties up the story in a satisfying way, addressing the conflict and showing how the characters change or what they achieve. Limit to roughly two paragraphs.
 """
     response = llm.invoke(prompt)
-    return {"resolution": response.content}
+    return {"resolution": str(response.content)}
 
 
 def combine_story(state: StoryState) -> StoryState:
