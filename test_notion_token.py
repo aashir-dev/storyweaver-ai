@@ -14,7 +14,16 @@ def test_token_format():
 
     token = os.getenv("NOTION_TOKEN")
     print(f"🔍 Token format check:")
-    print(f"   Token: {token[:20]}..." if token else "   Token: None")
+
+    # Mask the token for safety, showing only first 4 and last 4 characters if it exists
+    if token and len(token) > 8:
+        masked_token = f"{token[:4]}...{token[-4:]}"
+    elif token:
+        masked_token = "***"
+    else:
+        masked_token = "None"
+
+    print(f"   Token: {masked_token}")
 
     if not token:
         print("   ❌ No token found in .env file")
